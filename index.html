@@ -2878,6 +2878,7 @@
     if (tab !== 'tasks' && can('tasks')) { tkViews.tasks = 'grp'; setTab('tasks'); } else render();
     toast(L('⏳ Компьютер собирает «дособрать» по заказу #{id}…', { id: id }));
   };
+  window.__veTk = function () { return { ready: tkReady, positions: tkPositions, match: tkMatch }; };   // для проверок
   function renderTasks(box) { tkList(box, 'tasks'); }
 
   /* ── STOCK ── (v1.71.0: тот же список, только слежение за наличием) */
