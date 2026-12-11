@@ -87,6 +87,34 @@
   .oit .mk { display: block; font-size: 11px; font-weight: 800; margin-top: 2px; }
   .mk-ok { color: #1a8a55; } .mk-no { color: #c62828; } .mk-wait { color: #b46b00; }
   .grpbox { background: #fff7fa; border: 1px solid #f6d3e1; border-radius: 12px; padding: 10px 12px; margin: 8px 0; }
+  /* v1.71.0: задачи — короткие строки, вкладки с числами, состав «дособрать» */
+  .card.tkr { padding: 0; border-left: 4px solid #d8d8d8; }
+  .card.tkr.c-call { border-left-color: #22a06b; } .card.tkr.c-informed { border-left-color: #0b7285; } .card.tkr.c-grp { border-left-color: #2e6da4; }
+  .card.tkr.c-wait { border-left-color: #f0b429; } .card.tkr.c-old { border-left-color: #b0a58f; } .card.tkr.c-other { border-left-color: #9aa; } .card.tkr.c-closed { opacity: .78; }
+  .tkh { display: flex; align-items: center; gap: 10px; padding: 11px 12px; }
+  .tki { font-size: 17px; flex-shrink: 0; width: 22px; text-align: center; }
+  .tkm { flex: 1; min-width: 0; }
+  .tkt { font-size: 14.5px; font-weight: 800; line-height: 1.3; overflow: hidden; text-overflow: ellipsis; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+  .tks { font-size: 12px; color: #888; margin-top: 3px; line-height: 1.4; }
+  .tks a { color: #0a6e8a; font-weight: 700; text-decoration: none; }
+  .tkhint { font-size: 12px; color: #0a6e8a; font-weight: 700; margin-top: 3px; }
+  .tkbd { flex-shrink: 0; font-size: 12px; font-weight: 800; padding: 4px 8px; border-radius: 8px; background: #f2f2ef; color: #777; white-space: nowrap; }
+  .tkbd.ok { background: #e8f5ee; color: #1a8a55; } .tkbd.no { background: #fdecec; color: #c62828; } .tkbd.wt { background: #fff4e0; color: #b46b00; }
+  .tkc { flex-shrink: 0; color: #bbb; font-size: 12px; }
+  .tkb { padding: 0 12px 12px; }
+  .tkb .row { margin-top: 8px; }
+  .tkstock { font-size: 13px; font-weight: 800; background: #fafaf8; border: 1px solid #eee; border-radius: 10px; padding: 9px 10px; }
+  .tkwhen { color: #999; font-weight: 600; }
+  .tkold { font-size: 13px; color: #7a6a4a; background: #faf6ee; border: 1px solid #eee2c8; border-radius: 10px; padding: 9px 10px; margin-top: 8px; }
+  .tkquick { display: flex; gap: 8px; align-items: center; margin-bottom: 10px; }
+  .chip .tkn { display: inline-block; min-width: 18px; padding: 0 5px; margin-left: 2px; border-radius: 9999px; background: #f0f0ec; color: #666; font-size: 11.5px; line-height: 18px; text-align: center; }
+  .chip.on .tkn { background: var(--acc); color: var(--ink); }
+  .chip.tkzero { opacity: .55; }
+  .tkcomp { margin: 0 0 8px; }
+  .tkline { font-size: 12.5px; font-weight: 800; color: #b46b00; margin: 4px 0 2px; }
+  .tkline.ok { color: #1a8a55; } .tkline.bad { color: #c62828; }
+  .oit.tklost { background: #fff6f5; border-radius: 6px; padding-left: 4px; padding-right: 4px; }
+  .card.tkpend { font-size: 13px; color: #555; }
   .grpbox .gh { font-size: 12.5px; font-weight: 800; color: #a61e4d; }
   textarea.codes { width: 100%; font-family: Menlo, monospace; font-size: 14px; padding: 12px; border: 1px solid #ddd; border-radius: 12px; outline: none; background: #fff; min-height: 110px; }
   .res { display: flex; justify-content: space-between; align-items: center; background: #fff; border: 1px solid #ebebe7; border-radius: 10px; padding: 8px 12px; margin-bottom: 6px; font-size: 13px; }
@@ -460,7 +488,7 @@
 <script>
 (function () {
   'use strict';
-  var PAGE_VER = '1.69.2';   // bumped with the extension version — mismatch vs state.appVer shows the update banner
+  var PAGE_VER = '1.71.0';   // bumped with the extension version — mismatch vs state.appVer shows the update banner
   var API = 'https://api.github.com';
   /* ── v1.62: язык приложения (RU / RO). L('русский текст', {n: 5}) — перевод по
      словарю RO (ключ — сам русский текст), {n} — подстановки. Нет в словаре — по-русски. ── */
@@ -1092,7 +1120,39 @@
     '— статус ещё не загружен —': '— statusul încă nu s-a încărcat —',
     '⚠ Выбери новый статус': '⚠ Alege statusul nou',
     'ключ доступа телефонов больше не действует — владелец вставит новый на компьютере (раздел «Телефон»), и приложение подхватит его само': 'cheia de acces a telefoanelor nu mai e valabilă — proprietarul va pune una nouă pe calculator (secțiunea «Telefon»), iar aplicația o va prelua singură',
-    '🔑 Доступ обновлён — новый ключ от компьютера': '🔑 Acces reînnoit — cheie nouă de la calculator'
+    '🔑 Доступ обновлён — новый ключ от компьютера': '🔑 Acces reînnoit — cheie nouă de la calculator',
+    // v1.71.0: задачи — вкладки, поиск, состав «дособрать»
+    '📞 Звонить': '📞 De sunat', '📣 Сообщили': '📣 Anunțați', '🧩 Дособрать': '🧩 De completat', '🔔 Ждём товар': '🔔 Așteaptă marfa',
+    '📦 По товару': '📦 Pe produs', '🕰 Давно ждём': '🕰 Așteaptă demult', '📌 Прочие': '📌 Altele', '✓ Закрытые': '✓ Închise',
+    'Без названия': 'Fără titlu', 'код {c}': 'cod {c}', 'позиция {a} из {b}': 'poziția {a} din {b}', 'в заказе #{id}': 'în comanda #{id}', 'телефон {p}': 'telefon {p}',
+    '— не найден на сайте, не проверяется': '— nu e pe site, nu se verifică', '… ещё не проверялось': '… încă neverificat', '✓ есть': '✓ este',
+    'появился {d}': 'a apărut {d}', 'мало: {q} из {n}': 'puțin: {q} din {n}', 'нет': 'nu este', 'наличие не распознано': 'stocul nu s-a recunoscut',
+    'закончился после заказа': 's-a terminat după comandă', 'снова нет': 'iar lipsește', 'с {d}': 'din {d}',
+    '✅ Всё в наличии — можно собирать и звонить': '✅ Totul în stoc — se poate asambla și suna', 'Готово {a} из {b}': 'Gata {a} din {b}',
+    'не хватает: {l}': 'lipsesc: {l}', 'закончилось после заказа: {n}': 's-au terminat după comandă: {n}', 'Состав заказа': 'Componența comenzii', 'поз.': 'poz.',
+    '⚠ нет ссылки на товар — компьютер найдёт его по коду при следующей проверке': '⚠ fără link la produs — calculatorul îl găsește după cod la următoarea verificare',
+    '✓ есть в наличии': '✓ este în stoc', '◧ есть, но мало: {q} из {n}': '◧ este, dar puțin: {q} din {n}', '✗ нет в наличии': '✗ nu este în stoc', '⚠ наличие не распознано': '⚠ stocul nu s-a recunoscut',
+    'Заказ #{id} — дособрать': 'Comanda #{id} — de completat', '{n} дн.': '{n} zile', 'сообщили {t}': 'anunțat {t}', 'создал {n}': 'creat de {n}',
+    'Ждём {n} дн. — ещё ждём или закрыть?': 'Așteptăm {n} zile — mai așteptăm sau închidem?', '⏳ Ещё ждём': '⏳ Mai așteptăm', '✖ Закрыть': '✖ Închide',
+    'Никто не ждёт товар.': 'Nimeni nu așteaptă marfă.', 'Кого ждёт каждый товар (и из заказов «дособрать»). Пришёл — сверху: нажми и обзвони.': 'Cine așteaptă fiecare produs (și din comenzile «de completat»). A venit — sus: apasă și sună.',
+    'клиент без телефона': 'client fără telefon', 'заказ #{id} (дособрать)': 'comanda #{id} (de completat)', 'Открыть': 'Deschide',
+    '«Дособрать» по заказу #{id}: компьютер читает состав и проверяет наличие…': '«De completat» comanda #{id}: calculatorul citește componența și verifică stocul…',
+    'Ничего не найдено. Ищу по коду (и внутри «дособрать»), названию, телефону, имени, номеру заказа.': 'Nimic găsit. Caut după cod (și în «de completat»), nume, telefon, client, număr comandă.',
+    'За последние {n} дней закрытых задач нет.': 'În ultimele {n} zile nu sunt sarcini închise.', 'Архив — {n} (старше {d} дней)': 'Arhivă — {n} (mai vechi de {d} zile)', 'скрыть': 'ascunde', 'показать': 'arată', 'Пусто': 'Gol',
+    'Товар пришёл — можно звонить. Сообщил — нажми «📣», задача перейдёт в «Сообщили».': 'Marfa a venit — se poate suna. Ai anunțat — apasă «📣», sarcina trece în «Anunțați».',
+    'Заказы, которым не хватает товара. Нажми — весь состав: что есть, чего нет, что закончилось после заказа.': 'Comenzi cărora le lipsește marfă. Apasă — toată componența: ce este, ce lipsește, ce s-a terminat după comandă.',
+    'Ждём больше 60 дней — реши по каждой: «⏳ Ещё ждём» или «✖ Закрыть».': 'Așteptăm peste 60 de zile — decide pentru fiecare: «⏳ Mai așteptăm» sau «✖ Închide».',
+    'Пока звонить некому — ни один ожидаемый товар не пришёл.': 'Încă nu e cui suna — nicio marfă așteptată n-a venit.', 'Сообщённых клиентов, ждущих ответа, нет.': 'Nu sunt clienți anunțați care așteaptă răspuns.',
+    'Заказов «дособрать» нет.': 'Nu sunt comenzi «de completat».', 'Давно ждущих задач нет.': 'Nu sunt sarcini care așteaptă demult.', 'Обычных задач нет.': 'Nu sunt sarcini obișnuite.',
+    '+ код товара, номер заказа или текст задачи': '+ cod produs, număr comandă sau text sarcină', '🔍 Код, название, телефон, имя, номер заказа': '🔍 Cod, nume, telefon, client, număr comandă',
+    '⏳ Ещё ждём — задача вернулась в список на 60 дней': '⏳ Mai așteptăm — sarcina a revenit în listă pe 60 de zile',
+    '⚠ Нет права «Поиск» — попроси владельца': '⚠ Nu ai dreptul «Căutare» — cere proprietarului', '🔎 Ищу товар — в ответе будет «🔔 Следить»': '🔎 Caut produsul — în răspuns va fi «🔔 Urmărește»',
+    '⚠ Нет права «Задачи» — попроси владельца': '⚠ Nu ai dreptul «Sarcini» — cere proprietarului', '⚠ Нет права «Заказы» — попроси владельца': '⚠ Nu ai dreptul «Comenzi» — cere proprietarului',
+    'По заказу #{id} «дособрать» уже есть': 'Pentru comanda #{id} «de completat» există deja', '⏳ Уже собирается — подожди': '⏳ Deja se pregătește — așteaptă',
+    'Дособрать заказ #{id}? Компьютер прочитает состав заказа и проверит наличие каждой позиции; недостающие попадут в отслеживание.': 'Completăm comanda #{id}? Calculatorul citește componența și verifică stocul fiecărei poziții; cele lipsă intră în urmărire.',
+    '⏳ Компьютер собирает «дособрать» по заказу #{id}…': '⏳ Calculatorul pregătește «de completat» pentru comanda #{id}…',
+    '«Дособрать»: компьютер проверяет наличие…': '«De completat»: calculatorul verifică stocul…', '🧩 Дособрать — следить за наличием': '🧩 De completat — urmărește stocul',
+    'не найден на сайте, не проверяется': 'nu e pe site, nu se verifică', 'Состав заказа — {n} поз. · готово {a} из {b}': 'Componența comenzii — {n} poz. · gata {a} din {b}', '{n} шт': '{n} buc'
   };
   function L(s, v) {
     var t = (LANG === 'ro' && RO[s]) ? RO[s] : s;
@@ -2468,51 +2528,360 @@
       '<div class="ttl">' + esc(t.title) + (t._pending ? ' <span style="font-weight:400;color:#aaa;font-size:11px;">· ' + esc(L('отправляется…')) + '</span>' : '') + '</div>' +
       (meta.length ? '<div class="meta">' + meta.join(' &nbsp;·&nbsp; ') + '</div>' : '') + btns + '</div>';
   }
-  function renderTasks(box) {
-    var pend = pendingIds();
-    var all = allTasks();
-    var act = all.filter(function (t) { return isActive(t) && !pend[t.id]; });
-    var done = all.filter(function (t) { return !isActive(t) || pend[t.id]; }).slice(0, 10);
-    var h = '<div class="sec">' + esc(L('В работе — {n}', { n: act.length })) + '</div>';
-    h += act.length ? act.map(function (t) { return taskCard(t, pend); }).join('') : '<div class="empty">' + esc(L('Активных задач нет 🎉')) + '</div>';
-    if (done.length) h += '<div class="sec">' + esc(L('Закрытые (последние)')) + '</div>' + done.map(function (t) { return taskCard(t, pend); }).join('');
-    box.innerHTML = h;
+  /* ── v1.71.0: ЗАДАЧИ и НАЛИЧИЕ — вкладки с числами, поиск по всему (и внутри «дособрать»), короткие
+     строки (подробности — по нажатию), весь состав заказа «дособрать» (что есть, чего нет, что закончилось
+     после заказа), «+ задача» по коду / номеру заказа, «давно ждём», архив закрытых. Те же правила, что в
+     панели на компьютере (editor.html: swPositions, tkCatOf, tkMatch). ── */
+  var TK_OLD_DAYS = 60, TK_ARCH_DAYS = 30;
+  var tkQ = '', tkOpen = {}, tkArch = false, tkShow = 40, tkMode = 'tasks', tkViews = {};
+  try { tkViews = JSON.parse(localStorage.getItem('vp_tk_view') || '{}') || {}; } catch (e) { tkViews = {}; }
+  var TKV = [
+    { k: 'call', t: '📞 Звонить' }, { k: 'informed', t: '📣 Сообщили' }, { k: 'grp', t: '🧩 Дособрать' }, { k: 'wait', t: '🔔 Ждём товар' },
+    { k: 'prod', t: '📦 По товару' }, { k: 'old', t: '🕰 Давно ждём' }, { k: 'other', t: '📌 Прочие' }, { k: 'closed', t: '✓ Закрытые' }
+  ];
+  var TK_STOCK_VIEWS = { call: 1, informed: 1, grp: 1, wait: 1, prod: 1, old: 1 };   // «Наличие» — только слежение
+  function tkPosKey(it) { return String((it && (it.code || it.link || it.adminLink)) || (it && it.name ? 'n:' + it.name : '')); }
+  function tkPositions(t) {
+    var out = [], byKey = {}, tracked = {};
+    (t && Array.isArray(t.watchItems) ? t.watchItems : []).forEach(function (w) { var k = w ? tkPosKey(w) : ''; if (k && !tracked[k]) tracked[k] = w; });
+    (t && Array.isArray(t.orderItems) ? t.orderItems : []).forEach(function (oi) {
+      var k = oi ? tkPosKey(oi) : ''; if (!k || byKey[k]) return;
+      var w = tracked[k], q = num(oi.qty);
+      var p = { key: k, code: String(oi.code || (w && w.code) || ''), name: String(oi.name || (w && w.name) || oi.code || ''), link: oi.link || (w && w.link) || '', adminLink: oi.adminLink || (w && w.adminLink) || '',
+        need: w ? num(w.needQty) : (q > 1 ? q : 0), qty: q || 1, price: String(oi.price || ''), was: oi.was || (w ? 'out' : 'in'), tracked: !!w };
+      byKey[k] = p; out.push(p);
+    });
+    Object.keys(tracked).forEach(function (k) {
+      if (byKey[k]) return;
+      var w = tracked[k], n = num(w.needQty);
+      var p = { key: k, code: String(w.code || ''), name: String(w.name || w.code || ''), link: w.link || '', adminLink: w.adminLink || '', need: n, qty: n || 1, price: '', was: 'out', tracked: true };
+      byKey[k] = p; out.push(p);
+    });
+    return out;
   }
-
-  /* ── STOCK ── */
-  function renderStock(box) {
-    var stock = (state && state.stock) || {};
-    var watched = allTasks().filter(function (t) { return t && t.watchStock && isActive(t) && (t.link || t.adminLink || (Array.isArray(t.watchItems) && t.watchItems.length)); });
-    if (!watched.length) { box.innerHTML = '<div class="empty">' + esc(L('Нет товаров на отслеживании.')) + '<br>' + esc(L('Поставь в задаче галочку «🔔 Следить за наличием».')) + '</div>'; return; }
-    box.innerHTML = '<div class="sec">' + esc(L('Отслеживание наличия — {n}', { n: watched.length })) + '</div>' + watched.map(function (t) {
-      var s = stock[t.id] || {};
-      var need = num(t.needQty);
-      var badge, extra = '';
-      if (Array.isArray(t.watchItems) && t.watchItems.length) {
-        // заказ-группа («дособрать»): сколько позиций уже собрано
-        var g = ((state && state.grp) || {})[t.orderId];
-        var rd = g ? g.ready : 0, tot = g ? g.total : t.watchItems.length;
-        badge = '<span class="badge ' + (g && rd === tot ? 'bg-in' : 'bg-grp') + '">🧩 ' + esc(L('Собрано {a} из {b}', { a: rd, b: tot })) + '</span>';
-        if (g) extra = grpItemsHtml(g);
-      } else if (s.status === 'in' && need > 0) {
-        if (s.qty != null && num(s.qty) >= need) badge = '<span class="badge bg-in">' + esc(L('✓ Достаточно: {q} (нужно {n})', { q: s.qty, n: need })) + '</span>';
-        else if (s.qty != null) badge = '<span class="badge bg-unk">' + esc(L('⏳ Мало: {q} из {n}', { q: s.qty, n: need })) + '</span>';
-        else badge = '<span class="badge bg-unk">' + esc(L('⏳ Количество неизвестно')) + '</span>';
+  function tkPosOn(p) { return !!(p && (p.link || p.adminLink)); }
+  function tkReadyOne(is, need) { is = is || {}; if (is.status !== 'in') return false; need = num(need); if (need <= 0) return true; return is.qty != null && is.qty !== '' && num(is.qty) >= need; }
+  function tkIsGroup(t) { return !!(t && Array.isArray(t.watchItems) && t.watchItems.some(function (w) { return w && (w.link || w.adminLink); })); }
+  function tkSt(t) { return ((state && state.stock) || {})[t.id] || {}; }
+  function tkReady(t) {
+    var s = tkSt(t);
+    if (!tkIsGroup(t)) return tkReadyOne(s, t.needQty);
+    var ps = tkPositions(t).filter(tkPosOn), st = s.items || {};
+    return ps.length > 0 && ps.every(function (p) { return tkReadyOne(st[p.key], p.need); });
+  }
+  function tkBorn(t) { var c = t.createdAt ? Date.parse(t.createdAt) : 0; if (!c) { var m = String(t.id || '').match(/^[tpg](\d{13})/); c = m ? +m[1] : 0; } return c || 0; }
+  function tkSince(t) { return Math.max(tkBorn(t), +t.keptAt || 0); }
+  function tkOld(t, now) { var s = tkSince(t); return !!s && (now - s) > TK_OLD_DAYS * 86400000; }
+  function tkCat(t, now, pend) {
+    var st = pend[t.id] || t.status;
+    if (st === 'done' || st === 'failed') return 'closed';
+    if (!t.watchStock) return 'other';
+    if (t.informedAt) return 'informed';
+    if (tkReady(t)) return 'call';
+    if (tkOld(t, now)) return 'old';
+    return tkIsGroup(t) ? 'grp' : 'wait';
+  }
+  function tkCats(list, now, pend) {
+    var c = { call: [], informed: [], grp: [], wait: [], old: [], other: [], closed: [] };
+    list.forEach(function (t) { if (t && t.id) c[tkCat(t, now, pend)].push(t); });
+    c.call.sort(function (a, b) { return tkBorn(a) - tkBorn(b); });
+    c.informed.sort(function (a, b) { return (+a.informedAt || 0) - (+b.informedAt || 0); });
+    ['grp', 'wait', 'old', 'other'].forEach(function (k) { c[k].sort(function (a, b) { return tkBorn(b) - tkBorn(a); }); });
+    c.closed.sort(function (a, b) { return (Date.parse(b.doneAt || '') || 0) - (Date.parse(a.doneAt || '') || 0); });
+    return c;
+  }
+  function tkTitle(t) {
+    var s = String(t.title || '').trim();
+    var c = s.replace(/^\s*(?:de\s+sunat[^:]{0,40}|sun[ăa]\s+c[âa]nd[^:]{0,40}|позвон[^:]{0,40}|перезвон[^:]{0,40})\s*[:\-–]\s*/i, '').trim();
+    return c || s || String(t.code || L('Без названия'));
+  }
+  function tkNorm(s) { return String(s == null ? '' : s).toLowerCase().replace(/ё/g, 'е'); }
+  function tkMatch(t, q) {
+    var nq = tkNorm(q).trim(); if (!nq) return { where: '' };
+    var oq = nq.replace(/^#\s*/, ''), digitsOnly = /^[\d\s+()\-]+$/.test(nq), dq = nq.replace(/\D/g, '');
+    var has = function (s) { return tkNorm(s).indexOf(nq) >= 0; };
+    if (t.orderId && oq === String(t.orderId)) return { where: L('заказ #{id}', { id: t.orderId }) };
+    if (t.code && tkNorm(t.code).indexOf(nq) === 0) return { where: L('код {c}', { c: t.code }) };
+    var ps = tkPositions(t);
+    for (var i = 0; i < ps.length; i++) {
+      var p = ps[i];
+      if ((p.code && tkNorm(p.code).indexOf(nq) === 0) || (nq.length >= 3 && has(p.name)))
+        return { where: (p.code ? L('код {c}', { c: p.code }) + ' — ' : '') + '«' + (p.name || p.code) + '», ' + L('позиция {a} из {b}', { a: i + 1, b: ps.length }) + (t.orderId ? ' ' + L('в заказе #{id}', { id: t.orderId }) : '') };
+    }
+    if (has(t.title) || has(t.clientName) || has(t.desc) || has(t.link)) return { where: '' };
+    if (digitsOnly && dq.length >= 3 && String(t.phone || '').replace(/\D/g, '').indexOf(dq) >= 0) return { where: L('телефон {p}', { p: t.phone }) };
+    if (has(t.phone)) return { where: '' };
+    return null;
+  }
+  function tkQty(n) { n = num(n); return String(Math.round(n * 1000) / 1000).replace('.', ','); }
+  function tkDM(ms) { var d = new Date(ms); return ('0' + d.getDate()).slice(-2) + '.' + ('0' + (d.getMonth() + 1)).slice(-2); }
+  // позиция заказа → отметка (✓ есть · ◧ мало · ✗ нет · ⚠ закончился после заказа · ⚠ снова нет · не проверялось)
+  function tkPosState(p, is) {
+    is = is || {};
+    if (!tkPosOn(p)) return { skip: 1, cls: 'mk-wait', label: L('— не найден на сайте, не проверяется') };
+    if (!is.status) return { cls: 'mk-wait', label: L('… ещё не проверялось') };
+    var q = (is.qty != null && is.qty !== '') ? tkQty(is.qty) : null;
+    if (tkReadyOne(is, p.need)) return { ok: 1, cls: 'mk-ok', label: L('✓ есть') + (q != null ? ' · ' + L('на складе {q}', { q: q }) : '') + (is.inAt ? ' · ' + L('появился {d}', { d: tkDM(is.inAt) }) : '') };
+    var base = is.status === 'in' ? L('мало: {q} из {n}', { q: q != null ? q : '?', n: tkQty(p.need || p.qty) }) : (is.status === 'out' ? L('нет') : L('наличие не распознано'));
+    if (is.lostAt) return { lost: 1, cls: 'mk-no', label: '⚠ ' + (p.was === 'in' ? L('закончился после заказа') : L('снова нет')) + ' · ' + base + ' · ' + L('с {d}', { d: tkDM(is.lostAt) }) };
+    return { cls: is.status === 'in' ? 'mk-wait' : 'mk-no', label: (is.status === 'in' ? '◧ ' : '✗ ') + base };
+  }
+  function tkComp(t) {
+    var ps = tkPositions(t), st = tkSt(t).items || {};
+    if (!ps.length) return '';
+    var on = 0, ready = 0, lost = 0, miss = [], sum = 0, hasSum = true;
+    var rows = ps.map(function (p) {
+      var x = tkPosState(p, st[p.key]);
+      if (!x.skip) { on++; if (x.ok) ready++; else miss.push(p); }
+      if (x.lost) lost++;
+      var pr = parseFloat(String(p.price || '').replace(/[^\d.,]/g, '').replace(',', '.'));
+      if (!isFinite(pr)) hasSum = false; else sum += pr * (p.qty || 1);
+      return '<div class="oit' + (x.lost ? ' tklost' : '') + '"><span class="n">' + esc(p.name || p.code) + '<br><span style="color:#999;font-size:11px;">' + esc(p.code) + '</span>'
+        + '<span class="mk ' + x.cls + '">' + esc(x.label) + '</span></span><span class="q">' + tkQty(p.qty || 1) + ' ' + esc(L('шт')) + (p.price ? '<br>× ' + esc(p.price) : '') + '</span></div>';
+    }).join('');
+    var all = on > 0 && ready >= on;
+    var line = all ? L('✅ Всё в наличии — можно собирать и звонить')
+      : L('Готово {a} из {b}', { a: ready, b: on }) + (miss.length ? ' · ' + L('не хватает: {l}', { l: miss.slice(0, 3).map(function (p) { return '«' + (p.name || p.code) + '»'; }).join(', ') + (miss.length > 3 ? ' +' + (miss.length - 3) : '') }) : '');
+    if (lost) line += ' · ⚠ ' + L('закончилось после заказа: {n}', { n: lost });
+    return '<div class="grpbox tkcomp"><div class="gh">🧾 ' + esc(L('Состав заказа')) + (t.orderId ? ' #' + esc(String(t.orderId)) : '') + ' · ' + ps.length + ' ' + esc(L('поз.')) + (hasSum && sum > 0 ? ' · ' + esc(String(Math.round(sum * 100) / 100)) + ' ' + esc(L('лей')) : '') + '</div>'
+      + '<div class="tkline' + (all ? ' ok' : (lost ? ' bad' : '')) + '">' + esc(line) + '</div>' + rows + '</div>';
+  }
+  function tkStockLine(t) {
+    var s = tkSt(t), need = num(t.needQty), q = (s.qty != null && s.qty !== '') ? tkQty(s.qty) : '';
+    var txt = !(t.link || t.adminLink) ? L('⚠ нет ссылки на товар — компьютер найдёт его по коду при следующей проверке')
+      : s.status === 'in' ? (tkReadyOne(s, need) ? L('✓ есть в наличии') + (q ? ' · ' + L('на складе {q}', { q: q }) : '') : L('◧ есть, но мало: {q} из {n}', { q: q || '?', n: tkQty(need) }))
+      : s.status === 'out' ? L('✗ нет в наличии') + (need ? ' · ' + L('нужно {n}', { n: tkQty(need) }) : '')
+      : (s.lastChecked ? L('⚠ наличие не распознано') : L('… ещё не проверялось'));
+    var cls = s.status === 'in' ? (tkReadyOne(s, need) ? 'mk-ok' : 'mk-wait') : (s.status === 'out' ? 'mk-no' : 'mk-wait');
+    return '<div class="tkstock ' + cls + '">' + esc(txt) + (s.lastChecked ? '<span class="tkwhen"> · ' + esc(L('проверено')) + ' ' + agoText(s.lastChecked) + '</span>' : '') + '</div>';
+  }
+  function tkBadge(t, cat) {
+    if (cat === 'closed') return '';
+    if (tkIsGroup(t)) {
+      var ps = tkPositions(t).filter(tkPosOn), st = tkSt(t).items || {}, r = 0, lost = 0;
+      ps.forEach(function (p) { var is = st[p.key]; if (tkReadyOne(is, p.need)) r++; if (is && is.lostAt) lost++; });
+      return '<span class="tkbd ' + (ps.length && r >= ps.length ? 'ok' : (lost ? 'no' : 'wt')) + '">' + (lost ? '⚠ ' : '') + r + '/' + ps.length + '</span>';
+    }
+    if (!t.watchStock) return '';
+    var s = tkSt(t);
+    if (!(t.link || t.adminLink)) return '<span class="tkbd wt">⚠</span>';
+    if (s.status === 'in') return tkReadyOne(s, t.needQty) ? '<span class="tkbd ok">✓</span>' : '<span class="tkbd wt">◧</span>';
+    if (s.status === 'out') return '<span class="tkbd no">✗</span>';
+    return '<span class="tkbd">…</span>';
+  }
+  function tkRow(t, cat, now, hint) {
+    var open = !!tkOpen[t.id], grp = tkIsGroup(t), oid = parseInt(t.orderId, 10) || 0;
+    var ic = { call: '📞', informed: '📣', grp: '🧩', wait: '🔔', old: '🕰', other: '📌' }[cat] || ((t.status === 'done' || pendingIds()[t.id] === 'done') ? '✅' : '✖');
+    var title = grp ? L('Заказ #{id} — дособрать', { id: t.orderId || '?' }) : tkTitle(t);
+    var sub = [], who = [t.clientName, t.phone].filter(Boolean).join(' · ');
+    if (who) sub.push('👤 ' + esc(who));
+    if (!grp && t.code) sub.push('🏷 ' + esc(t.code));
+    if (oid && can('orders')) sub.push('<a href="#" onclick="event.stopPropagation();fdOrder(' + oid + ');return false;">🧩 ' + esc(L('заказ #{id}', { id: oid })) + '</a>');
+    var b = tkBorn(t);
+    if (cat !== 'closed' && b) { var dd = Math.floor((now - b) / 86400000); sub.push(esc(dd >= 1 ? L('{n} дн.', { n: dd }) : L('сегодня'))); }
+    return '<div class="card tkr c-' + cat + (t._pending ? ' pending' : '') + '" id="tkr-' + esc(t.id) + '">'
+      + '<div class="tkh" onclick="tkTog(\'' + t.id + '\')"><span class="tki">' + ic + '</span>'
+      + '<div class="tkm"><div class="tkt">' + esc(title) + '</div>' + (sub.length ? '<div class="tks">' + sub.join(' · ') + '</div>' : '')
+      + (hint ? '<div class="tkhint">🔎 ' + esc(hint) + '</div>' : '') + '</div>' + tkBadge(t, cat) + '<span class="tkc">' + (open ? '▴' : '▾') + '</span></div>'
+      + (open ? '<div class="tkb">' + tkBody(t, cat, now) + '</div>' : '') + '</div>';
+  }
+  function tkBody(t, cat, now) {
+    var h = '', meta = [], closed = cat === 'closed';
+    if (tkIsGroup(t)) h += tkComp(t);
+    else if (t.watchStock) h += tkStockLine(t);
+    if (t.phone) meta.push('📞 <a href="' + telHref(t.phone) + '">' + esc(t.phone) + '</a>');
+    if (t.code && !tkIsGroup(t)) meta.push('🏷 ' + esc(t.code));
+    if (t.watchStock && num(t.needQty) > 0 && !tkIsGroup(t)) meta.push(esc(L('нужно {n}', { n: tkQty(t.needQty) })));
+    if (t.link) meta.push('<a href="' + esc(/^https?:/i.test(t.link) ? t.link : 'https://www.veritan.md' + (t.link.charAt(0) === '/' ? '' : '/') + t.link) + '" target="_blank">🌐 ' + esc(L('товар')) + ' ↗</a>');
+    if (t.deadline) meta.push('⏰ ' + esc(String(t.deadline).replace('T', ' ')));
+    if (t.informedAt) meta.push('📣 ' + esc(L('сообщили {t}', { t: fdWhen(+t.informedAt) })));
+    var b = tkBorn(t); if (b) meta.push('🗓 ' + esc(tkDM(b)) + (t.by ? ' · ' + esc(L('создал {n}', { n: t.by })) : ''));
+    if (t.desc) meta.push(esc(t.desc));
+    if (meta.length) h += '<div class="meta">' + meta.join(' &nbsp;·&nbsp; ') + '</div>';
+    if (cat === 'old' && (can('tasks') || can('stock'))) {
+      var days = Math.floor((now - tkSince(t)) / 86400000);
+      h += '<div class="tkold">🕰 ' + esc(L('Ждём {n} дн. — ещё ждём или закрыть?', { n: days })) + '<div class="row"><button class="b b-done" onclick="tkKeep(\'' + t.id + '\')">' + esc(L('⏳ Ещё ждём')) + '</button>'
+        + '<button class="b b-fail" onclick="opStatus(\'' + t.id + '\',\'failed\')">' + esc(L('✖ Закрыть')) + '</button></div></div>';
+    }
+    var btns = '';
+    if (!closed && cat === 'call') {
+      btns += fdCallBtn(t.phone, 0);
+      var sms = fdStockSms(t.id); if (sms) btns += '<a class="b b-sms" href="' + sms + '">' + esc(L('✉️ SMS')) + '</a>';
+      if (can('tasks') || can('stock')) btns += '<button class="b b-done" onclick="fdInformed(\'' + t.id + '\')">' + esc(L('📣 Сообщил')) + '</button>';
+    } else if (!closed && cat !== 'old' && (can('tasks') || can('stock'))) {
+      btns += '<button class="b b-done" onclick="opStatus(\'' + t.id + '\',\'done\')">✅</button><button class="b b-fail" onclick="opStatus(\'' + t.id + '\',\'failed\')">✖</button>';
+    }
+    if (can('tasks')) btns += '<button class="b b-edit" onclick="openEdit(\'' + t.id + '\')">✏️</button>';
+    if (btns) h += '<div class="row' + (cat === 'call' ? ' r3' : '') + '">' + btns + '</div>';
+    return h;
+  }
+  // «📦 По товару»: кто ждёт каждый товар — и одиночные задачи, и позиции «дособрать»
+  function tkProducts(list) {
+    var map = {}, out = [];
+    var add = function (key, code, name, e) {
+      var k = tkNorm(key).trim(); if (!k) return;
+      var p = map[k];
+      if (!p) { p = map[k] = { k: k, code: code || '', name: name || code || L('товар'), list: [], is: null }; out.push(p); }
+      if (e.is && e.is.lastChecked && (!p.is || (+e.is.lastChecked) > (+p.is.lastChecked || 0))) p.is = e.is;
+      p.list.push(e);
+    };
+    list.forEach(function (t) {
+      if (!t || !t.watchStock || !isActive(t)) return;
+      if (tkIsGroup(t)) {
+        var st = tkSt(t).items || {};
+        tkPositions(t).forEach(function (p) {
+          var is = st[p.key] || {}, rd = tkReadyOne(is, p.need);
+          if (!p.tracked && !is.lostAt && (rd || !is.status)) return;
+          add(p.code || p.key, p.code, p.name, { t: t, need: p.need || p.qty || 1, is: is, ready: rd, order: t.orderId || '' });
+        });
       } else {
-        badge = s.status === 'in' ? '<span class="badge bg-in">' + esc(L('✓ В наличии')) + (s.qty != null ? ': ' + esc(String(s.qty)) + ' ' + esc(L('шт')) : '') + '</span>'
-              : s.status === 'out' ? '<span class="badge bg-out">' + esc(L('✗ Нет в наличии')) + '</span>'
-              : '<span class="badge bg-unk">' + esc(L('… не проверялось')) + '</span>';
+        var s = tkSt(t);
+        add(t.code || t.link || t.adminLink || t.title, t.code, tkTitle(t), { t: t, need: num(t.needQty), is: s, ready: tkReadyOne(s, t.needQty), order: '' });
       }
-      var meta = [];
-      if (t.phone) meta.push('📞 <a href="' + telHref(t.phone) + '">' + esc(t.phone) + '</a>');
-      if (t.code) meta.push('🏷 ' + esc(t.code));
-      if (s.lastChecked) meta.push(esc(L('проверено')) + ' ' + agoText(s.lastChecked));
-      return '<div class="card">' + badge + '<div class="ttl">' + esc(t.title || L('товар')) + '</div>' +
-        (meta.length ? '<div class="meta">' + meta.join(' &nbsp;·&nbsp; ') + '</div>' : '') + extra +
-        '<div class="row">' + (t.orderId && can('orders') ? '<button class="b b-edit" style="flex:1;" onclick="fdOrder(' + (parseInt(t.orderId, 10) || 0) + ')">' + esc(L('🛒 Заказ')) + '</button>' : '')
-        + (can('tasks') ? '<button class="b b-edit" style="flex:1;" onclick="openEdit(\'' + t.id + '\')">' + esc(L('✏️ Открыть задачу')) + '</button>' : '') + '</div></div>';
+    });
+    out.forEach(function (p) { p.ready = p.list.filter(function (e) { return e.ready; }).length; });
+    out.sort(function (a, b) { return ((b.ready ? 1 : 0) - (a.ready ? 1 : 0)) || (b.list.length - a.list.length) || String(a.name).localeCompare(String(b.name)); });
+    return out;
+  }
+  function tkProdHtml(prods) {
+    if (!prods.length) return '<div class="empty">' + esc(L('Никто не ждёт товар.')) + '</div>';
+    return '<div class="note" style="margin:0 2px 8px;">' + esc(L('Кого ждёт каждый товар (и из заказов «дособрать»). Пришёл — сверху: нажми и обзвони.')) + '</div>' + prods.slice(0, tkShow).map(function (p) {
+      var key = 'p:' + p.k.replace(/[\\'"<>&]/g, ''), open = !!tkOpen[key], is = p.is || {};
+      var b = is.status === 'in' ? '<span class="tkbd ok">✓' + (is.qty != null && is.qty !== '' ? ' ' + tkQty(is.qty) : '') + '</span>' : (is.status === 'out' ? '<span class="tkbd no">✗</span>' : '<span class="tkbd">…</span>');
+      var w = '<span class="tkbd' + (p.ready ? ' ok' : '') + '">' + (p.ready ? '📞 ' + p.ready + '/' + p.list.length : '👥 ' + p.list.length) + '</span>';
+      var body = open ? '<div class="tkb">' + p.list.map(function (e) {
+        var t = e.t, who = [t.clientName, t.phone].filter(Boolean).join(' · ') || L('клиент без телефона');
+        return '<div class="oit"><span class="n">' + (e.ready ? '📞 ' : '⏳ ') + esc(who) + (e.order ? '<br><span style="color:#999;font-size:11px;">' + esc(L('заказ #{id} (дособрать)', { id: e.order })) + '</span>' : '')
+          + (e.need > 0 ? '<span class="mk mk-wait">' + esc(L('нужно {n}', { n: tkQty(e.need) })) + '</span>' : '') + '</span>'
+          + '<span class="q"><button class="chip" style="margin:0;" onclick="tkGo(\'' + t.id + '\')">' + esc(L('Открыть')) + '</button></span></div>';
+      }).join('') + '</div>' : '';
+      return '<div class="card tkr c-' + (p.ready ? 'call' : 'wait') + '"><div class="tkh" onclick="tkTog(\'' + key + '\')"><span class="tki">📦</span><div class="tkm"><div class="tkt">' + esc(p.name) + '</div>'
+        + (p.code ? '<div class="tks">🏷 ' + esc(p.code) + '</div>' : '') + '</div>' + b + w + '<span class="tkc">' + (open ? '▴' : '▾') + '</span></div>' + body + '</div>';
     }).join('');
   }
+  // «⏳ компьютер собирает «дособрать» по заказу #…» — пока команда в очереди
+  function tkPendGrpHtml() {
+    return opsQueue().filter(function (o) { return o.op === 'grpCreate'; }).map(function (o) {
+      return '<div class="card tkpend"><span class="fw-spin" style="display:inline-block;vertical-align:-3px;margin-right:6px;"></span>'
+        + esc(L('«Дособрать» по заказу #{id}: компьютер читает состав и проверяет наличие…', { id: o.orderId })) + '</div>';
+    }).join('');
+  }
+  function tkViewNow(cats) {
+    var v = tkViews[tkMode];
+    var ok = function (k) { return tkMode !== 'stock' || TK_STOCK_VIEWS[k]; };
+    if (v && TKV.some(function (x) { return x.k === v; }) && ok(v)) return v;
+    return ['call', 'grp', 'wait', 'informed', 'other'].filter(function (k) { return ok(k) && cats[k].length; })[0] || 'call';
+  }
+  function tkListHtml() {
+    var now = Date.now(), pend = pendingIds(), list = allTasks();
+    if (tkMode === 'stock') list = list.filter(function (t) { return t && t.watchStock; });
+    var cats = tkCats(list, now, pend), q = String(tkQ || '').trim(), h = tkPendGrpHtml();
+    if (q) {
+      var found = 0;
+      TKV.forEach(function (v) {
+        if (v.k === 'prod' || (tkMode === 'stock' && !TK_STOCK_VIEWS[v.k] && v.k !== 'closed')) return;
+        var hits = [];
+        cats[v.k].forEach(function (t) { var m = tkMatch(t, q); if (m) hits.push({ t: t, hint: m.where }); });
+        if (!hits.length) return;
+        found += hits.length;
+        h += '<div class="sec">' + esc(L(v.t)) + ' — ' + hits.length + '</div>' + hits.slice(0, 60).map(function (x) { return tkRow(x.t, v.k, now, x.hint); }).join('');
+      });
+      if (!found) h += '<div class="empty">' + esc(L('Ничего не найдено. Ищу по коду (и внутри «дособрать»), названию, телефону, имени, номеру заказа.')) + '</div>';
+      return h;
+    }
+    var view = tkViewNow(cats);
+    if (view === 'prod') return h + tkProdHtml(tkProducts(list));
+    var lst = cats[view] || [];
+    if (view === 'closed') {
+      var cut = now - TK_ARCH_DAYS * 86400000;
+      var rec = lst.filter(function (t) { return (Date.parse(t.doneAt || '') || now) >= cut; }), arch = lst.filter(function (t) { return (Date.parse(t.doneAt || '') || now) < cut; });
+      h += rec.length ? rec.slice(0, tkShow).map(function (t) { return tkRow(t, 'closed', now, ''); }).join('') : '<div class="empty">' + esc(L('За последние {n} дней закрытых задач нет.', { n: TK_ARCH_DAYS })) + '</div>';
+      if (arch.length) {
+        h += '<div class="more"><button onclick="tkArchTog()">🗄 ' + esc(L('Архив — {n} (старше {d} дней)', { n: arch.length, d: TK_ARCH_DAYS })) + ' · ' + esc(tkArch ? L('скрыть') : L('показать')) + '</button></div>';
+        if (tkArch) h += arch.slice(0, 200).map(function (t) { return tkRow(t, 'closed', now, ''); }).join('');
+      }
+      return h;
+    }
+    if (!lst.length) return h + '<div class="empty">' + esc(L(TK_EMPTY_PH[view] || 'Пусто')) + '</div>';
+    return h + (TK_INTRO_PH[view] ? '<div class="note" style="margin:0 2px 8px;">' + esc(L(TK_INTRO_PH[view])) + '</div>' : '')
+      + lst.slice(0, tkShow).map(function (t) { return tkRow(t, view, now, ''); }).join('')
+      + (lst.length > tkShow ? '<div class="more"><button onclick="tkMore()">' + esc(L('Показать ещё')) + ' · ' + esc(L('всего {n}', { n: lst.length })) + '</button></div>' : '');
+  }
+  var TK_INTRO_PH = {
+    call: 'Товар пришёл — можно звонить. Сообщил — нажми «📣», задача перейдёт в «Сообщили».',
+    grp: 'Заказы, которым не хватает товара. Нажми — весь состав: что есть, чего нет, что закончилось после заказа.',
+    old: 'Ждём больше 60 дней — реши по каждой: «⏳ Ещё ждём» или «✖ Закрыть».'
+  };
+  var TK_EMPTY_PH = {
+    call: 'Пока звонить некому — ни один ожидаемый товар не пришёл.', informed: 'Сообщённых клиентов, ждущих ответа, нет.',
+    grp: 'Заказов «дособрать» нет.', wait: 'Никто не ждёт товар.', old: 'Давно ждущих задач нет.', other: 'Обычных задач нет.'
+  };
+  function tkList(box, mode) {
+    tkMode = mode;
+    var now = Date.now(), pend = pendingIds(), list = allTasks();
+    if (mode === 'stock') list = list.filter(function (t) { return t && t.watchStock; });
+    var cats = tkCats(list, now, pend), view = tkViewNow(cats), q = String(tkQ || '').trim();
+    var nProd = tkProducts(list).length;
+    var chips = '<div class="chips">' + TKV.filter(function (v) { return mode !== 'stock' || TK_STOCK_VIEWS[v.k]; }).map(function (v) {
+      var n = v.k === 'prod' ? nProd : cats[v.k].length;
+      return '<button class="chip' + (!q && v.k === view ? ' on' : '') + (n ? '' : ' tkzero') + '" onclick="tkSetView(\'' + v.k + '\')">' + esc(L(v.t)) + ' <span class="tkn">' + n + '</span></button>';
+    }).join('') + '</div>';
+    var quick = (mode === 'tasks' && (can('tasks') || can('find') || can('orders')))
+      ? '<div class="tkquick"><input class="search" style="margin:0;" id="tkNew" placeholder="' + esc(L('+ код товара, номер заказа или текст задачи')) + '" autocomplete="off" onkeydown="if(event.key===\'Enter\')tkQuick()">'
+        + '<button class="chip on" style="margin:0;" onclick="tkQuick()">➕</button></div>' : '';
+    var srch = sField('<input class="search" id="tkQ" type="search" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="' + esc(L('🔍 Код, название, телефон, имя, номер заказа')) + '" value="' + esc(tkQ) + '" oninput="tkSearch(this.value)">', tkQ);
+    box.innerHTML = quick + srch + chips + '<div id="tkList">' + tkListHtml() + '</div>';
+  }
+  function tkRepaint() { var l = document.getElementById('tkList'); if (l && (tab === 'tasks' || tab === 'stock')) l.innerHTML = tkListHtml(); else render(); }
+  window.tkSearch = function (v) { tkQ = v; tkShow = 40; tkRepaint(); };   // поле не пересоздаём — клавиатура iPhone остаётся
+  window.tkSetView = function (k) { tkViews[tkMode] = k; tkShow = 40; try { localStorage.setItem('vp_tk_view', JSON.stringify(tkViews)); } catch (e) {} if (tkQ) tkQ = ''; render(); };
+  window.tkTog = function (id) { tkOpen[id] = !tkOpen[id]; tkRepaint(); };
+  window.tkMore = function () { tkShow += 40; tkRepaint(); };
+  window.tkArchTog = function () { tkArch = !tkArch; tkRepaint(); };
+  window.tkKeep = function (id) { opPush({ op: 'taskPatch', id: id, set: { keptAt: Date.now() } }); var t = taskById(id); if (t) t.keptAt = Date.now(); render(); toast(L('⏳ Ещё ждём — задача вернулась в список на 60 дней')); };
+  // открыть задачу в её вкладке (из «По товару»)
+  window.tkGo = function (id) {
+    var t = taskById(id); if (!t) return;
+    var k = tkCat(t, Date.now(), pendingIds());
+    if (tkMode === 'stock' && !TK_STOCK_VIEWS[k]) k = 'grp';
+    tkViews[tkMode] = k; tkOpen[id] = true; tkQ = ''; tkShow = 400; render();
+    var el = document.getElementById('tkr-' + id); if (el && el.scrollIntoView) { try { el.scrollIntoView({ block: 'center' }); } catch (e) {} }
+  };
+  // «+ задача»: номер заказа → «дособрать» (компьютер); код → поиск товара → «🔔 Следить»; ссылка или текст → форма
+  window.tkQuick = function () {
+    var inp = document.getElementById('tkNew'), s = String((inp && inp.value) || '').trim(), m;
+    if (!s) { if (inp) inp.focus(); return; }
+    if ((m = s.match(/^#\s*(\d{2,7})$/)) || (m = s.match(/^(\d{3,6})$/))) { tkGrpAsk(parseInt(m[1], 10)); if (inp) inp.value = ''; return; }
+    if (/^\d{1,5}(?:[.,]\d{1,7}){1,2}$/.test(s)) {
+      if (!can('find')) { toast(L('⚠ Нет права «Поиск» — попроси владельца')); return; }
+      findQ = s.replace(',', '.'); try { localStorage.setItem('vp_find_q', findQ); } catch (e) {}
+      if (inp) inp.value = '';
+      setTab('find');
+      setTimeout(function () { var q = document.getElementById('vfQ'); if (q) q.value = findQ; window.vfSend(); }, 0);
+      toast(L('🔎 Ищу товар — в ответе будет «🔔 Следить»'));
+      return;
+    }
+    if (!can('tasks')) { toast(L('⚠ Нет права «Задачи» — попроси владельца')); return; }
+    if (inp) inp.value = '';
+    openEdit(null);
+    if (/^https?:\/\/(www\.)?veritan\.md\//i.test(s)) { document.getElementById('fLink').value = s; document.getElementById('fWatch').checked = true; }
+    else document.getElementById('fTitle').value = s;
+  };
+  window.tkGrpAsk = function (id) {
+    if (!id) return;
+    if (!can('orders')) { toast(L('⚠ Нет права «Заказы» — попроси владельца')); return; }
+    var dup = allTasks().filter(function (t) { return t && String(t.orderId || '') === String(id) && tkIsGroup(t) && isActive(t); })[0];
+    if (dup) { tkGo(dup.id); toast(L('По заказу #{id} «дособрать» уже есть', { id: id })); return; }
+    if (opsQueue().some(function (o) { return o.op === 'grpCreate' && String(o.orderId) === String(id); })) { toast(L('⏳ Уже собирается — подожди')); return; }
+    if (!confirm(L('Дособрать заказ #{id}? Компьютер прочитает состав заказа и проверит наличие каждой позиции; недостающие попадут в отслеживание.', { id: id }))) return;
+    opPush({ op: 'grpCreate', orderId: String(id) });
+    if (tab !== 'tasks' && can('tasks')) { tkViews.tasks = 'grp'; setTab('tasks'); } else render();
+    toast(L('⏳ Компьютер собирает «дособрать» по заказу #{id}…', { id: id }));
+  };
+  function renderTasks(box) { tkList(box, 'tasks'); }
+
+  /* ── STOCK ── (v1.71.0: тот же список, только слежение за наличием) */
+  function renderStock(box) { tkList(box, 'stock'); }
 
   /* ── ORDERS ── */
   function ordPendStatus() { var p = {}; opsQueue().forEach(function (o) { if (o.op === 'orderStatus' && o.id) p[o.id] = o.status; }); return p; }
@@ -2550,6 +2919,9 @@
   // позиции «дособрать»: чего не хватает и сколько есть
   function grpMark(gi) {
     if (!gi) return '';
+    if (gi.skip) return '<span class="mk mk-wait">— ' + esc(L('не найден на сайте, не проверяется')) + '</span>';
+    // v1.71.0: был при заказе (или уже приходил) — и закончился
+    if (gi.lost && !gi.ok) return '<span class="mk mk-no">⚠ ' + esc(gi.was === 'in' ? L('закончился после заказа') : L('снова нет')) + (gi.qty != null && gi.st === 'in' ? ' · ' + esc(L('на складе {q}', { q: gi.qty })) : '') + '</span>';
     if (gi.ok) return '<span class="mk mk-ok">✓ ' + esc(L('хватает')) + (gi.qty != null ? ' (' + esc(L('на складе {q}', { q: gi.qty })) + ')' : '') + '</span>';
     if (gi.st === 'in' && gi.need > 0) return '<span class="mk mk-no">✗ ' + esc(L('не хватает: нужно {n}, на складе {q}', { n: gi.need, q: gi.qty != null ? gi.qty : '?' })) + '</span>';
     if (gi.st === 'out') return '<span class="mk mk-no">✗ ' + esc(L('нет в наличии')) + (gi.need > 1 ? ' · ' + esc(L('нужно {n}', { n: gi.need })) : '') + '</span>';
@@ -2592,8 +2964,9 @@
     return os.at ? '<div class="ostnote">' + esc(L('Наличие проверено {t} · обновляется раз в сутки, после ночной выгрузки из 1С', { t: fdWhen(os.at) })) + '</div>' : '';
   }
   function grpItemsHtml(g) {
-    return '<div class="grpbox"><div class="gh">🧩 ' + esc(L('Не хватало при заказе — {n} поз.', { n: g.total })) + '</div>' + g.items.map(function (gi) {
-      return '<div class="oit"><span class="n">' + esc(gi.name || gi.code) + '<br><span style="color:#999;font-size:11px;">' + esc(gi.code) + (gi.need > 0 ? ' · ' + esc(L('нужно {n}', { n: gi.need })) : '') + '</span>' + grpMark(gi) + '</span></div>';
+    // v1.71.0: весь состав заказа (компьютер проверяет все позиции), а не только «не хватало при заказе»
+    return '<div class="grpbox"><div class="gh">🧩 ' + esc(L('Состав заказа — {n} поз. · готово {a} из {b}', { n: g.items.length, a: g.ready, b: g.total })) + '</div>' + g.items.map(function (gi) {
+      return '<div class="oit"><span class="n">' + esc(gi.name || gi.code) + '<br><span style="color:#999;font-size:11px;">' + esc(gi.code) + (gi.need > 0 ? ' · ' + esc(L('нужно {n}', { n: gi.need })) : (gi.ord > 1 ? ' · ' + esc(L('{n} шт', { n: gi.ord })) : '')) + '</span>' + grpMark(gi) + '</span></div>';
     }).join('') + '</div>';
   }
   function ordFind(id) { return ordAll().find(function (x) { return x && x.id === id; }) || {}; }
@@ -2763,6 +3136,12 @@
         var asked = wDet || ordDetAsked[o.id] || opsQueue().some(function (x) { return x.op === 'orderDetail' && x.id === o.id; });
         if (!asked && can('orders')) { ordDetAsked[o.id] = 1; setTimeout(function () { ordDetAsk(o.id); owPaint(); }, 0); }
         detHtml += ordDetWaitHtml(wDet, o.id);
+      }
+      // v1.71.0: «🧩 Дособрать» прямо из заказа — компьютер проверит наличие каждой позиции
+      var grpQ = opsQueue().some(function (x) { return x.op === 'grpCreate' && String(x.orderId) === String(o.id); });
+      if (!g && can('orders') && ordOpenRole(role)) {
+        detHtml += grpQ ? '<div class="note">⏳ ' + esc(L('«Дособрать»: компьютер проверяет наличие…')) + '</div>'
+          : '<button class="ghost" style="margin-top:8px;" onclick="tkGrpAsk(' + o.id + ')">' + esc(L('🧩 Дособрать — следить за наличием')) + '</button>';
       }
       var fanAl = ordFanAlarm(dl, o.id);
       if (dl && dl.awb && fanAl && (dl.sev === 'red' || dl.sev === 'warn')) {
@@ -3897,9 +4276,11 @@
     (state.consumedOps || []).forEach(function (id) { confirmed[id] = 1; });
     // Компьютер сообщил, что команда НЕ прошла (например, нет входа в админку или нет прав) —
     // говорим об этом, а не молча возвращаем карточку в прежний статус.
-    var errs = [];
-    opsQueue().forEach(function (o) { var e = (state.opErr || {})[o.oid]; if (e && e.msg) errs.push(e.msg); });
+    var errs = [], infos = [];
+    // v1.71.0: ответ «✓ …» (например, «дособрать» создан или всё в наличии) — сообщение, а не беда
+    opsQueue().forEach(function (o) { var e = (state.opErr || {})[o.oid]; if (e && e.msg) (/^✓/.test(e.msg) ? infos : errs).push(e.msg); });
     if (errs.length) setTimeout(function () { toast(L('⚠ Не записалось') + ': ' + errs.join('; ')); }, 300);
+    else if (infos.length) setTimeout(function () { toast(infos.join('; ')); }, 300);
     var q = opsQueue().filter(function (o) { return !confirmed[o.oid] && !(state.opErr || {})[o.oid]; });
     opsSave(q);
     // v1.67: ответ на «найти» пришёл и в снимке (раньше, чем телефон прочёл файл ответа)
