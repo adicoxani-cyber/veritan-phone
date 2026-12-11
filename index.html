@@ -460,7 +460,7 @@
 <script>
 (function () {
   'use strict';
-  var PAGE_VER = '1.67.4';   // bumped with the extension version — mismatch vs state.appVer shows the update banner
+  var PAGE_VER = '1.69.2';   // bumped with the extension version — mismatch vs state.appVer shows the update banner
   var API = 'https://api.github.com';
   /* ── v1.62: язык приложения (RU / RO). L('русский текст', {n: 5}) — перевод по
      словарю RO (ключ — сам русский текст), {n} — подстановки. Нет в словаре — по-русски. ── */
@@ -1090,7 +1090,9 @@
     'Компьютер не ответил — он включён и браузер открыт? Заказ появится, когда компьютер его загрузит.': 'Calculatorul nu a răspuns — e pornit și browserul deschis? Comanda apare când calculatorul o încarcă.',
     '— текущий: «{s}» —': '— actual: «{s}» —',
     '— статус ещё не загружен —': '— statusul încă nu s-a încărcat —',
-    '⚠ Выбери новый статус': '⚠ Alege statusul nou'
+    '⚠ Выбери новый статус': '⚠ Alege statusul nou',
+    'ключ доступа телефонов больше не действует — владелец вставит новый на компьютере (раздел «Телефон»), и приложение подхватит его само': 'cheia de acces a telefoanelor nu mai e valabilă — proprietarul va pune una nouă pe calculator (secțiunea «Telefon»), iar aplicația o va prelua singură',
+    '🔑 Доступ обновлён — новый ключ от компьютера': '🔑 Acces reînnoit — cheie nouă de la calculator'
   };
   function L(s, v) {
     var t = (LANG === 'ro' && RO[s]) ? RO[s] : s;
@@ -1414,7 +1416,7 @@
   function fetchReg() {
     return gh('GET', '/gists/' + cfg.g).then(function (r) {
       if (r.status === 404) throw new Error(L('облако не найдено — нужна новая ссылка'));
-      if (r.status === 401) throw new Error(L('доступ к облаку отозван — нужна новая ссылка'));
+      if (r.status === 401) { var ea = new Error(L('доступ к облаку отозван — нужна новая ссылка')); ea.auth = true; throw ea; }
       if (r.status !== 200 || !r.json || !r.json.files) throw new Error(L('облако {n}', { n: r.status }));
       V3.lastReg = Date.now();
       V3.mine = !!r.json.files['d_' + V3.did + '.json'];
@@ -1425,9 +1427,49 @@
       });
     });
   }
+  /* v1.69.2: у токена телефонов кончился срок (~23.11 — все телефоны перестали обновляться). Владелец
+     вставляет новый на компьютере, а телефон берёт его сам: своё облако он читает и без токена (GitHub
+     отдаёт его по номеру), снимок зашифрован ключом телефона, новый токен лежит в нём (state.ptok). */
+  function ghAnon(path) {
+    return fetch(API + path, { cache: 'no-store', headers: { 'Accept': 'application/vnd.github+json' } })
+      .then(function (r) { return r.text().then(function (t) { var j = null; try { j = JSON.parse(t); } catch (e) {} return { status: r.status, json: j }; }); });
+  }
+  function tokAdopt(s) {
+    var pt = s && s.ptok;
+    if (!pt || !cfg || pt === cfg.t) return false;
+    cfg.t = pt;
+    try { var c = JSON.parse(localStorage.getItem('vp_cfg') || 'null'); if (c) { c.t = pt; localStorage.setItem('vp_cfg', JSON.stringify(c)); } } catch (e) {}
+    return true;
+  }
+  function tokHeal() {   // → Promise<true>, если взяли новый токен
+    var readData = function (g) {
+      if (!g) return Promise.resolve(null);
+      return ghAnon('/gists/' + g).then(function (r) {
+        if (r.status !== 200 || !r.json || !r.json.files) return null;
+        return ghFile(r.json, 'state.json').then(function (t) {
+          var box = null; try { box = JSON.parse(t || 'null'); } catch (e) { box = null; }
+          return box && box.ct ? boxOpen(box, 'state') : null;
+        });
+      }).catch(function () { return null; });
+    };
+    var viaReg = function () {
+      return ghAnon('/gists/' + cfg.g).then(function (r) {
+        if (r.status !== 200 || !r.json || !r.json.files) return null;
+        return ghFile(r.json, 'reg.json').then(function (t) {
+          var reg = null; try { reg = JSON.parse(t || 'null'); } catch (e) { reg = null; }
+          var me = reg && reg.devs && reg.devs[V3.did];
+          if (me && me.g) { try { localStorage.setItem('vp_g', me.g); } catch (e) {} }
+          return me && me.st === 'ok' ? readData(me.g) : null;
+        });
+      }).catch(function () { return null; });
+    };
+    return readData(localStorage.getItem('vp_g') || '').then(function (s) { return s && s.ptok ? s : viaReg(); })
+      .then(function (s) { return tokAdopt(s); }, function () { return false; });
+  }
   function fetchData(g) {
     return gh('GET', '/gists/' + g).then(function (r) {
       if (r.status === 404) { var e = new Error('gone'); e.gone = true; throw e; }
+      if (r.status === 401) { var ea = new Error(L('доступ к облаку отозван — нужна новая ссылка')); ea.auth = true; throw ea; }
       if (r.status !== 200 || !r.json || !r.json.files) throw new Error(L('облако {n}', { n: r.status }));
       return ghFile(r.json, 'state.json');
     }).then(function (t) {
@@ -3845,6 +3887,7 @@
   function applyState(s) {
     state = s || {};
     V3.st = 'ok'; gateKind = '';
+    tokAdopt(state);   // v1.69.2: владелец сменил токен телефонов — берём новый сразу (прежний ещё мог действовать)
     if (V3.rekey) {
       V3.rekey = ''; V3.rkSent = false;
       try { localStorage.removeItem('vp_rekey'); } catch (e) {}
@@ -3917,13 +3960,25 @@
         });
       });
     };
-    (opsQueue().length ? sendOps() : Promise.resolve()).then(function () {
-      if (!g) return viaReg();
-      return fetchData(g).then(applyState, function (e) {
-        if (e && e.gone) { try { localStorage.removeItem('vp_g'); } catch (x) {} return viaReg(); }
-        // v1.66: прежний gist под старый ключ телефона — не тупик: забываем его и спрашиваем компьютер
-        if (e && e.dec) { rekeyMark('dec'); return viaReg(); }
-        throw e;
+    var run = function () {
+      return (opsQueue().length ? sendOps() : Promise.resolve()).then(function () {
+        g = localStorage.getItem('vp_g') || '';
+        if (!g) return viaReg();
+        return fetchData(g).then(applyState, function (e) {
+          if (e && e.gone) { try { localStorage.removeItem('vp_g'); } catch (x) {} return viaReg(); }
+          // v1.66: прежний gist под старый ключ телефона — не тупик: забываем его и спрашиваем компьютер
+          if (e && e.dec) { rekeyMark('dec'); return viaReg(); }
+          throw e;
+        });
+      });
+    };
+    run().catch(function (e) {
+      // v1.69.2: GitHub не принял токен телефонов (кончился срок) — берём новый из своих данных и ещё раз
+      if (!(e && e.auth)) throw e;
+      return tokHeal().then(function (ok) {
+        if (!ok) throw new Error(L('ключ доступа телефонов больше не действует — владелец вставит новый на компьютере (раздел «Телефон»), и приложение подхватит его само'));
+        toast(L('🔑 Доступ обновлён — новый ключ от компьютера'));
+        return run();
       });
     }).catch(function (e) {
       var m = (e && e.message) || L('ошибка');
